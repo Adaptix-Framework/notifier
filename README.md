@@ -9,7 +9,7 @@ Clone the extension from the `AdaptixServer` directory, add them to the workspac
 ```bash
 git clone https://github.com/Adaptix-Framework/notifier.git extenders/notifier
 
-go work use extenders/new_listener_extender
+go work use extenders/notifier
 go sync
 
 cd extenders/notifier
