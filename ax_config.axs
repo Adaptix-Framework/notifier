@@ -62,6 +62,9 @@ var Elements = {
     tg_bot_token: null,
     tg_chat_ids: null,
 
+    feishu_enabled: null,
+    feishu_webhook_url: null,
+
     slack_enabled: null,
     slack_webhook_url: null,
 
@@ -143,6 +146,28 @@ function buildSlackPage() {
     grid.addWidget(form.create_hline(), 1, 0, 1, 2);
     grid.addWidget(form.create_label("Webhook URL:"), 2, 0, 1, 1);
     grid.addWidget(Elements.slack_webhook_url, 2, 1, 1, 1);
+
+    let layout = form.create_vlayout();
+    let gp = form.create_panel();
+    gp.setLayout(grid);
+    layout.addWidget(gp);
+    layout.addWidget(form.create_vspacer());
+
+    let panel = form.create_panel();
+    panel.setLayout(layout);
+    return panel;
+}
+
+function buildFeishuPage() {
+    Elements.feishu_enabled = form.create_check("Enable Feishu");
+    Elements.feishu_webhook_url = form.create_textline("");
+    Elements.feishu_webhook_url.setPlaceholder("https://open.feishu.cn/open-apis/bot/v2/hook/...");
+
+    let grid = form.create_gridlayout();
+    grid.addWidget(Elements.feishu_enabled, 0, 0, 1, 2);
+    grid.addWidget(form.create_hline(), 1, 0, 1, 2);
+    grid.addWidget(form.create_label("Webhook URL:"), 2, 0, 1, 1);
+    grid.addWidget(Elements.feishu_webhook_url, 2, 1, 1, 1);
 
     let layout = form.create_vlayout();
     let gp = form.create_panel();
@@ -243,6 +268,7 @@ function recvConfig(config) {
 
     let services = config.services || {};
     let telegram = services.telegram || {};
+    let feishu = services.feishu || {};
     let slack = services.slack || {};
     let discord = services.discord || {};
     let rocketchat = services.rocketchat || {};
@@ -253,6 +279,10 @@ function recvConfig(config) {
     Elements.tg_bot_token.setText(telegram.bot_token || "");
     let tgIds = telegram.chat_ids || [];
     Elements.tg_chat_ids.setText(tgIds.join("\n"));
+
+    // Feishu
+    Elements.feishu_enabled.setChecked(feishu.enabled || false);
+    Elements.feishu_webhook_url.setText(feishu.webhook_url || "");
 
     // Slack
     Elements.slack_enabled.setChecked(slack.enabled || false);
@@ -315,6 +345,10 @@ function sendConfig() {
                 bot_token: Elements.tg_bot_token.text(),
                 chat_ids: chatIds
             },
+            feishu: {
+                enabled: Elements.feishu_enabled.isChecked(),
+                webhook_url: Elements.feishu_webhook_url.text()
+            },
             slack: {
                 enabled: Elements.slack_enabled.isChecked(),
                 webhook_url: Elements.slack_webhook_url.text()
@@ -369,6 +403,7 @@ function CreateDialog() {
 
     Elements.stackServices = form.create_stack();
     Elements.stackServices.addPage(buildTelegramPage());
+    Elements.stackServices.addPage(buildFeishuPage());
     Elements.stackServices.addPage(buildSlackPage());
     Elements.stackServices.addPage(buildDiscordPage());
     Elements.stackServices.addPage(buildRocketChatPage());
@@ -377,7 +412,7 @@ function CreateDialog() {
 
     Elements.listServices = form.create_list();
     Elements.listServices.setReadOnly(true);
-    Elements.listServices.addItems(["Telegram", "Slack", "Discord", "Rocket.Chat", "Webhook"]);
+    Elements.listServices.addItems(["Telegram", "Feishu", "Slack", "Discord", "Rocket.Chat", "Webhook"]);
     Elements.listServices.setCurrentRow(0);
     form.connect(Elements.listServices, "currentRowChanged", function() {
         Elements.stackServices.setCurrentIndex(Elements.listServices.currentRow());

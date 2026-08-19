@@ -126,6 +126,9 @@ func hasAnyService() bool {
 	if Config.Services.Telegram.Enabled && Config.Services.Telegram.BotToken != "" && len(Config.Services.Telegram.ChatIDs) > 0 {
 		return true
 	}
+	if Config.Services.Feishu.Enabled && Config.Services.Feishu.WebhookURL != "" {
+		return true
+	}
 	if Config.Services.Slack.Enabled && Config.Services.Slack.WebhookURL != "" {
 		return true
 	}
@@ -474,6 +477,9 @@ func sendMessage(text string) {
 	if Config.Services.Telegram.Enabled {
 		sendTelegram(text)
 	}
+	if Config.Services.Feishu.Enabled {
+		sendFeishu(text)
+	}
 	if Config.Services.Slack.Enabled {
 		sendSlack(text)
 	}
@@ -523,6 +529,36 @@ func sendTelegram(text string) {
 			defer func(Body io.ReadCloser) { _ = Body.Close() }(resp.Body)
 		}(chatID)
 	}
+}
+
+func sendFeishu(text string) {
+	webhookURL := Config.Services.Feishu.WebhookURL
+	if webhookURL == "" {
+		return
+	}
+
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+
+		payload := map[string]any{
+			"msg_type": "text",
+			"content":  map[string]string{"text": text},
+		}
+		data, _ := json.Marshal(payload)
+
+		req, err := http.NewRequestWithContext(ctx, "POST", webhookURL, bytes.NewBuffer(data))
+		if err != nil {
+			return
+		}
+		req.Header.Set("Content-Type", "application/json")
+
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			return
+		}
+		defer func(Body io.ReadCloser) { _ = Body.Close() }(resp.Body)
+	}()
 }
 
 func sendSlack(text string) {

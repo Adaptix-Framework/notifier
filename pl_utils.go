@@ -40,6 +40,11 @@ type TelegramService struct {
 	ChatIDs  []string `yaml:"chat_ids" json:"chat_ids"`
 }
 
+type FeishuService struct {
+	Enabled    bool   `yaml:"enabled" json:"enabled"`
+	WebhookURL string `yaml:"webhook_url" json:"webhook_url"`
+}
+
 type SlackService struct {
 	Enabled    bool   `yaml:"enabled" json:"enabled"`
 	WebhookURL string `yaml:"webhook_url" json:"webhook_url"`
@@ -65,6 +70,7 @@ type WebhookService struct {
 
 type ServicesConfig struct {
 	Telegram   TelegramService   `yaml:"telegram" json:"telegram"`
+	Feishu     FeishuService     `yaml:"feishu" json:"feishu"`
 	Slack      SlackService      `yaml:"slack" json:"slack"`
 	Discord    DiscordService    `yaml:"discord" json:"discord"`
 	RocketChat RocketChatService `yaml:"rocketchat" json:"rocketchat"`
